@@ -8,7 +8,7 @@
 - 应用中心 `luci-app-fwx-app-center`
 - LuCI、简体中文、TTYD 和 `luci-compat`
 - `cfdisk`、`e2fsprogs`、`nano-full`、`openssh-sftp-server`
-- 首次启动时将 OpenWrt 下载地址替换为南京大学镜像
+- 首次启动时将 OpenWrt 下载地址替换为 CERNET 教育网联合镜像站（`https://mirrors.cernet.edu.cn/openwrt`）
 - mipsel、32/64 位 ARM 和 x86 构建支持
 
 完整必选包见 [`configs/required-packages.txt`](configs/required-packages.txt)。
@@ -189,7 +189,7 @@ iStoreOS 等系统可能同时使用内部和外部两个 upper。这种双层 o
 ## 软件和配置恢复
 
 - APK 数据库、world 和软件源以新固件为准，不直接合并旧数据库。
-- `distfeeds.list` 和 `customfeeds.list` 使用新固件版本，首次启动时再替换为南京大学镜像。
+- `distfeeds.list` 和 `customfeeds.list` 使用新固件版本，首次启动时再替换为 CERNET 教育网联合镜像站。
 - 新固件已有同名包时使用新版，不复制旧包文件或重复安装。
 - 其他用户包只在来源一致的仓库候选包或保留的原 APK 可用时重新注册。
 - 无法重新注册的软件仍可保留文件和配置，但不会伪造 APK 数据库。
