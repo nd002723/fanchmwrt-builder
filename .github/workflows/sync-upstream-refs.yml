@@ -126,6 +126,45 @@ jobs:
             package
           sparse-checkout-cone-mode: true
 
+      # The follow workflow in the device-backports repository publishes one
+      # branch per release. GitHub delays scheduled runs independently, so on a
+      # release day this sync can start before that branch exists. Wait for the
+      # matching branch (and its manifest baseline) instead of documenting the
+      # release from stale or missing backport data; if it does not arrive
+      # within the wait window, fail without committing so the previous
+      # consistent state stays in place and the next scheduled run can retry.
+      - name: Wait for the device backport branch
+        env:
+          REPOSITORY: ${{ vars.DEVICE_BACKPORT_REPOSITORY || 'nd002723/fanchmwrt-device-backports' }}
+          REF: ${{ steps.render.outputs.latest }}
+          PINNED_REF: ${{ vars.DEVICE_BACKPORT_REF }}
+          WAIT_SECONDS: '7200'
+        run: |
+          set -euo pipefail
+          if [[ -n "$PINNED_REF" ]]; then
+            echo "DEVICE_BACKPORT_REF is pinned to ${PINNED_REF}; not waiting for ${REF}."
+            exit 0
+          fi
+          source_commit="$(git -C upstream-source rev-parse HEAD)"
+          deadline=$(( $(date +%s) + WAIT_SECONDS ))
+          while true; do
+            if git ls-remote --exit-code --heads \
+                "https://github.com/${REPOSITORY}.git" "refs/heads/${REF}" >/dev/null 2>&1; then
+              base_commit="$(curl -fsSL --max-time 20 \
+                "https://raw.githubusercontent.com/${REPOSITORY}/${REF}/manifest.json" 2>/dev/null \
+                | python3 -c 'import json,sys; print(json.load(sys.stdin)["fanchmwrt"]["base_commit"])' 2>/dev/null || true)"
+              if [[ "$base_commit" == "$source_commit" ]]; then
+                echo "Device backport branch ${REF} targets ${source_commit}."
+                exit 0
+              fi
+            fi
+            if (( $(date +%s) >= deadline )); then
+              echo "::error::Device backport branch ${REF} (base ${source_commit}) did not appear within ${WAIT_SECONDS}s; refusing to synchronize device docs from stale data."
+              exit 1
+            fi
+            sleep 30
+          done
+
       - name: Checkout device backports
         uses: actions/checkout@v5
         with:
@@ -135,8 +174,8 @@ jobs:
           # (v<version> and its fanchmwrt-<version> maintenance branch, with
           # `main` tracking the newest). An explicit DEVICE_BACKPORT_REF must not
           # silently point at a different baseline than the tag checked out below,
-          # because the manifest check in the next step would then only ever warn
-          # and device-backports.tsv would stop being refreshed. Blank keeps the
+          # because the manifest check in the next step refuses to render
+          # device-backports.tsv from a mismatched baseline. Blank keeps the
           # default branch, which is what a repository without per-release refs
           # provides.
           # `latest` is already the tag name including its `v` prefix (the step
@@ -144,7 +183,6 @@ jobs:
           ref: ${{ vars.DEVICE_BACKPORT_REF || steps.render.outputs.latest }}
           path: backport-source
           fetch-depth: 1
-        continue-on-error: true
 
       - name: Enumerate native device profiles
         id: native
@@ -158,9 +196,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ ! -f backport-source/manifest.json ]]; then
-            echo "::warning::Device backport repository is unavailable; keeping docs/device-backports.tsv"
-            echo "applied=0" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "::error::Device backport repository is unavailable at the ref for $LATEST_TAG; refusing to synchronize device docs from stale data."
+            exit 1
           fi
 
           upstream_behaviour="$(python3 scripts/upstream-behaviour.py "$LATEST_TAG")"
@@ -176,9 +213,8 @@ jobs:
           echo "patches=${patch_count}" >> "$GITHUB_OUTPUT"
 
           if [[ "$base_commit" != "$source_commit" ]]; then
-            echo "::warning::Backports target ${base_commit}, newest release is ${source_commit}; keeping docs/device-backports.tsv"
-            echo "applied=0" >> "$GITHUB_OUTPUT"
-            exit 0
+            echo "::error::Backports target ${base_commit}, newest release is ${source_commit}; refusing to synchronize device docs from stale data."
+            exit 1
           fi
 
           bash ./backport-source/scripts/apply.sh upstream-source
