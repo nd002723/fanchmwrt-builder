@@ -17,7 +17,7 @@ for repo_file in \
 	mkdir -p "${repo_file%/*}" || exit 1
 	cp -f "$rom_repo_file" "$repo_file" || exit 1
 	sed -i \
-		's|https://downloads.openwrt.org|https://mirror.nju.edu.cn/openwrt|g' \
+		's|https://downloads.openwrt.org|https://mirrors.cernet.edu.cn/openwrt|g' \
 		"$repo_file" || exit 1
 done
 

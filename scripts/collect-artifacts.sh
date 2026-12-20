@@ -39,7 +39,7 @@ Upgrade policy:
 - external-overlay package files are migrated directly from the old disk upper,
   so they are not duplicated in the memory-backed sysupgrade archive.
 - firmware-owned APK world and repository files are refreshed from /rom on first boot.
-- downloads.openwrt.org is replaced with mirror.nju.edu.cn/openwrt.
+- downloads.openwrt.org is replaced with mirrors.cernet.edu.cn/openwrt.
 - the external /overlay mount is re-enabled before the activation reboot.
 - at most one enabled /overlay mount is allowed; disabled internal-overlay entries are ignored.
 - an active standard extroot with a uniquely matching UUID is re-enabled automatically if its fstab flag is 0.

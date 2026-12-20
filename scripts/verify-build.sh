@@ -38,7 +38,7 @@ test -r "$rootfs/usr/libexec/extroot-device.sh"
 test -x "$rootfs/usr/libexec/package-manager-call"
 test -x "$rootfs/etc/uci-defaults/99-fanchmwrt-repositories"
 grep -Fxq '/etc/config/ddnsto' "$rootfs/lib/upgrade/keep.d/ddnsto"
-grep -q 'https://mirror.nju.edu.cn/openwrt' \
+grep -q 'https://mirrors.cernet.edu.cn/openwrt' \
 	"$rootfs/etc/uci-defaults/99-fanchmwrt-repositories"
 grep -Fq 'cp -f /rom/etc/apk/world /etc/apk/world' \
 	"$rootfs/etc/uci-defaults/99-fanchmwrt-repositories"
