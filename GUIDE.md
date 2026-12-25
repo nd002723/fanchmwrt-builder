@@ -40,6 +40,7 @@
 所有参数必须使用所选上游版本中的 OpenWrt 原始命名：
 
 - `upstream_ref`：申请模板的下拉框，默认选中最新版本的维护分支，例如 `fanchmwrt-25.12.6`；只有该版本没有维护分支时才退回同名 tag，例如 `v25.12.6`。默认不用 tag 是有原因的——tag 不含私有层，默认构建会在校验阶段因为缺 `luci-app-fwx-app-center` 失败。选项来自 `fanchmwrt/fanchmwrt` 的正式版本 tag 和维护分支，排除 `-rc` 预发布和无关 tag，按新版本在前排序；同一版本的维护分支排在它的 tag 前面，交错成 `fanchmwrt-25.12.6`、`v25.12.6`、`fanchmwrt-25.12.4`、`v25.12.4`……`.github/workflows/sync-upstream-refs.yml` 每天自动同步，上游发新版后无需改代码。
+  这个同步要改写 `.github/workflows/build.yml`，而内置的 `GITHUB_TOKEN` 不允许推送 workflow 文件（会报 `without workflows permission`）。仓库需要配一个 `SYNC_TOKEN` secret：fine-grained PAT，只授权本仓库，权限 `Contents: read/write` + `Workflows: read/write`，建议设 90 天有效期。secret 由 GitHub 加密保存、运行时注入，日志里打码，也不会写进仓库文件；它只在最后一步 push 时通过请求头交给 git，不经过 `actions/checkout`，所以不会落到 `.git/config`。没有这个 secret 时同步会在 push 阶段失败并触发 Actions 失败邮件，此时按提示手动提交生成结果即可。
 - 选 `fanchmwrt-*` 构建的是**分支 head**：内容会随时间移动，同一选择下次构建可能是另一个提交；要固定就用 `upstream_ref_override` 填 40 位 SHA。这条分支只在对应 tag 之上做增补，因此设备补丁仓库在它上面**照常可用**——补丁集仍钉在 tag 提交，`scripts/apply.sh` 先校验「所选 ref 是基线的后裔」再逐个应用。后裔不代表上下文分毫未动：私有层同样在这些 board/板级列表里加设备，少数补丁的上下文会漂一两行，所以**只有这条路径**允许 1–3 行 fuzz，日志逐条打印 `context loosened: fuzz N` 并给出汇总提示。选 `v*` 的 tag 时**不启用** fuzz，`git apply` 严格匹配，任何一个打不上就整体回滚。反过来，`v*` 的 tag 是纯上游同步点，**不含** `fwxd`、`luci-app-fwx-*` 应用中心这类私有层：要用这些功能就选 `fanchmwrt-*`，只要上游精简内容就选 `v*`。
 - `upstream_ref_override`：可选。需要构建分支、其他 tag 或 40 位 commit SHA 时填写，覆盖下拉选择；留空则使用下拉版本。
 - `architecture`：`mipsel`、`arm` 或 `x86`

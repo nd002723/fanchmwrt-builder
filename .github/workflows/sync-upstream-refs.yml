@@ -8,6 +8,17 @@ on:
 permissions:
   contents: write
 
+# This job writes .github/workflows/build.yml. The built-in GITHUB_TOKEN can
+# never push a change to a workflow file, even with contents: write -- GitHub
+# rejects it with "refusing to allow a GitHub App to create or update workflow
+# ... without workflows permission". The push therefore uses an optional
+# SYNC_TOKEN repository secret (a fine-grained PAT limited to this repository
+# with Contents: read/write and Workflows: read/write). Without the secret the
+# job keeps the old behaviour: it commits locally and the plain `git push`
+# fails loudly, so the next scheduled run reports the pending release instead
+# of silently skipping it. The token is only handed to git for that one push;
+# actions/checkout never sees it, so it is not persisted in .git/config.
+
 concurrency:
   group: sync-upstream-refs
   cancel-in-progress: false
@@ -260,6 +271,7 @@ jobs:
           LATEST_TAG: ${{ steps.render.outputs.latest }}
           CHOICE_COUNT: ${{ steps.render.outputs.count }}
           BACKPORT_APPLIED: ${{ steps.backports.outputs.applied }}
+          SYNC_TOKEN: ${{ secrets.SYNC_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name 'github-actions[bot]'
@@ -271,7 +283,19 @@ jobs:
             exit 0
           fi
           git commit -m "chore(sync): update upstream choices and device lists for ${LATEST_TAG}"
-          git push
+          if [[ -n "${SYNC_TOKEN:-}" ]]; then
+            # Pass the token as a request header instead of putting it in the
+            # remote URL, so a failed push cannot echo it into the log. The
+            # checkout step stored its own GITHUB_TOKEN Authorization header in
+            # .git/config; drop it first, otherwise git sends both headers and
+            # the request is rejected. Only that header is removed -- the token
+            # itself is never written to disk.
+            git config --local --unset-all http.https://github.com/.extraheader || true
+            git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$SYNC_TOKEN" | base64 -w0)" push
+          else
+            echo "::warning::SYNC_TOKEN is not set. This push updates .github/workflows/build.yml, which GITHUB_TOKEN is not allowed to do. Add a fine-grained PAT (Contents: read/write, Workflows: read/write, this repository only) as the SYNC_TOKEN secret, or push the generated commit manually."
+            git push
+          fi
           echo "changed=1" >> "$GITHUB_OUTPUT"
           {
             echo "Synchronized ${CHOICE_COUNT} upstream choices and the device lists."
