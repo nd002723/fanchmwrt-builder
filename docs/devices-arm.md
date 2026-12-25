@@ -1,8 +1,8 @@
-# arm 设备列表（FanchmWrt v25.12.6）
+# arm 设备列表（FanchmWrt v25.12.7）
 
 用于 `Firmware build` 申请的 `target` / `subtarget` / `profile` 三个字段，`architecture` 选 `arm`。
 
-- 枚举到 **760** 个 profile，仅供参考：上游仓库 721，扩展设备仓库 39
+- 枚举到 **760** 个 profile，仅供参考：上游仓库 725，扩展设备仓库 35
 - 已标注常用名：**68**，其余保留上游原名
 - 涉及 target/subtarget：46 组
 - 排序：按设备型号字母/数字顺序（a–z、0–9），常用名不参与排序
@@ -11,21 +11,21 @@
 
 ## 数据来源
 
-- 上游型号：`fanchmwrt/fanchmwrt` 标签 `v25.12.6`，由 `scripts/dump-target-info.pl devices` 枚举，是本表的权威来源
-- 扩展型号：`nd002723/fanchmwrt-device-backports`（55 个补丁，基线提交 `64900e756efa667774214f9c6b17c113222e01f7`），仅作补充参考
+- 上游型号：`fanchmwrt/fanchmwrt` 标签 `v25.12.7`，由 `scripts/dump-target-info.pl devices` 枚举，是本表的权威来源
+- 扩展型号：`nd002723/fanchmwrt-device-backports`（52 个补丁，基线提交 `9b2171e9c4934faed2e074f9075c26686b55b505`），仅作补充参考
 
   两处可能重合，合并时以上游仓库为准：上游已有同名 profile 时，本条只按上游记录，不按扩展计入。
 
-  扩展型号直接选 `upstream_ref: fanchmwrt-25.12.6` 即可：补丁集按版本分分支（`v25.12.6`、`v25.12.4`……，默认分支指向最新版本），基线提交是 `64900e756efa667774214f9c6b17c113222e01f7`，构建器会按所选版本自动取同名分支。所选版本没有同名分支时回落到默认分支，此时基线提交与所选版本不符，编译前会明确报错而不是静默降级——这种情况下请把 `upstream_ref_override` 填成上面的基线提交。只是列出未必可用，提交前请先按上方参数试一次。
+  扩展型号直接选 `upstream_ref: fanchmwrt-25.12.7` 即可：补丁集按版本分分支（`v25.12.6`、`v25.12.4`……，默认分支指向最新版本），基线提交是 `9b2171e9c4934faed2e074f9075c26686b55b505`，构建器会按所选版本自动取同名分支。所选版本没有同名分支时回落到默认分支，此时基线提交与所选版本不符，编译前会明确报错而不是静默降级——这种情况下请把 `upstream_ref_override` 填成上面的基线提交。只是列出未必可用，提交前请先按上方参数试一次。
 
-  纯 `v25.12.6` 标签不含私有层（`fwxd`、`luci-app-fwx-*` 应用中心），用带 `fanchmwrt-` 前缀的维护分支才能通过构建校验。
+  纯 `v25.12.7` 标签不含私有层（`fwxd`、`luci-app-fwx-*` 应用中心），用带 `fanchmwrt-` 前缀的维护分支才能通过构建校验。
 
 - x86 只有一个可构建型号 `x86/64/generic`，不单独成文。
 
 ## 填写范例
 
 ```text
-upstream_ref: fanchmwrt-25.12.6
+upstream_ref: fanchmwrt-25.12.7
 architecture: arm
 target:       rockchip
 subtarget:    armv8
@@ -227,7 +227,7 @@ profile:      friendlyarm_nanopi-r5c
 | COMFAST CF-WA933 128M | COMFAST CF-WA933 128M | mediatek | filogic | `comfast_cf-wa933-128m` | 扩展 |
 | COMFAST CF-WR632AX | COMFAST CF-WR632AX | mediatek | filogic | `comfast_cf-wr632ax` | 原生 |
 | COMFAST CF-WR632AX (OpenWrt U-Boot layout) | COMFAST CF-WR632AX (OpenWrt U-Boot layout) | mediatek | filogic | `comfast_cf-wr632ax-ubootmod` | 原生 |
-| COMFAST CF-WR632AX (UBI) | COMFAST CF-WR632AX (UBI) | mediatek | filogic | `comfast_cf-wr632ax-ubi` | 扩展 |
+| COMFAST CF-WR632AX (UBI) | COMFAST CF-WR632AX (UBI) | mediatek | filogic | `comfast_cf-wr632ax-ubi` | 原生 |
 | COMFAST CF-XR186 | COMFAST CF-XR186 | mediatek | filogic | `comfast_cf-xr186` | 扩展 |
 | Compex WPJ428 | Compex WPJ428 | ipq40xx | generic | `compex_wpj428` | 原生 |
 | Compex WPQ864 | Compex WPQ864 | ipq806x | generic | `compex_wpq864` | 原生 |
@@ -737,9 +737,9 @@ profile:      friendlyarm_nanopi-r5c
 | TP-Link BE450 | TP-Link BE450 | mediatek | filogic | `tplink_be450` | 原生 |
 | TP-Link BE450 (UBI) | TP-Link BE450 (UBI) | mediatek | filogic | `tplink_be450-ubi` | 扩展 |
 | TP-Link Deco X80-5G | TP-Link Deco X80-5G | qualcommax | ipq807x | `tplink_deco-x80-5g` | 原生 |
-| TP-Link Deco-M5 v1 | TP-Link Deco-M5 v1 | ipq40xx | generic | `tplink_deco-m5-v1` | 扩展 |
-| TP-Link Deco-M5 v2 | TP-Link Deco-M5 v2 | ipq40xx | generic | `tplink_deco-m5-v2` | 扩展 |
-| TP-Link Deco-M5 v3 | TP-Link Deco-M5 v3 | ipq40xx | generic | `tplink_deco-m5-v3` | 扩展 |
+| TP-Link Deco-M5 v1 | TP-Link Deco-M5 v1 | ipq40xx | generic | `tplink_deco-m5-v1` | 原生 |
+| TP-Link Deco-M5 v2 | TP-Link Deco-M5 v2 | ipq40xx | generic | `tplink_deco-m5-v2` | 原生 |
+| TP-Link Deco-M5 v3 | TP-Link Deco-M5 v3 | ipq40xx | generic | `tplink_deco-m5-v3` | 原生 |
 | TP-Link EAP225 v5 | TP-Link EAP225 v5 | mediatek | mt7629 | `tplink_eap225-v5` | 原生 |
 | TP-Link EAP610-Outdoor | TP-Link EAP610-Outdoor | qualcommax | ipq60xx | `tplink_eap610-outdoor` | 原生 |
 | TP-Link EAP620 HD v1 | TP-Link EAP620 HD v1 | qualcommax | ipq807x | `tplink_eap620hd-v1` | 原生 |

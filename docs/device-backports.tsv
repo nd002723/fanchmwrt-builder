@@ -3,14 +3,10 @@ ipq40xx	generic	arm_cortex-a7_neon-vfpv4	meraki_mr20	"Cisco Meraki MR20"	backpor
 ipq40xx	generic	arm_cortex-a7_neon-vfpv4	meraki_mr70	"Cisco Meraki MR70"	backport
 ipq40xx	generic	arm_cortex-a7_neon-vfpv4	meraki_z3c	"Cisco Meraki Z3C"	backport
 ipq40xx	generic	arm_cortex-a7_neon-vfpv4	sophos_apx120	"Sophos APX 120"	backport
-ipq40xx	generic	arm_cortex-a7_neon-vfpv4	tplink_deco-m5-v1	"TP-Link Deco-M5 v1"	backport
-ipq40xx	generic	arm_cortex-a7_neon-vfpv4	tplink_deco-m5-v2	"TP-Link Deco-M5 v2"	backport
-ipq40xx	generic	arm_cortex-a7_neon-vfpv4	tplink_deco-m5-v3	"TP-Link Deco-M5 v3"	backport
 mediatek	filogic	aarch64_cortex-a53	alwaylink_m01k43	"AlwayLink M01K43"	backport
 mediatek	filogic	aarch64_cortex-a53	buffalo_wsr-3000ax4p	"BUFFALO WSR-3000AX4P"	backport
 mediatek	filogic	aarch64_cortex-a53	comfast_cf-wa933	"COMFAST CF-WA933 64M"	backport
 mediatek	filogic	aarch64_cortex-a53	comfast_cf-wa933-128m	"COMFAST CF-WA933 128M"	backport
-mediatek	filogic	aarch64_cortex-a53	comfast_cf-wr632ax-ubi	"COMFAST CF-WR632AX (UBI)"	backport
 mediatek	filogic	aarch64_cortex-a53	comfast_cf-xr186	"COMFAST CF-XR186"	backport
 mediatek	filogic	aarch64_cortex-a53	elecom_wrc-x6000gsd	"ELECOM WRC-X6000GSD"	backport
 mediatek	filogic	aarch64_cortex-a53	elecom_wrc-x6000qs	"ELECOM WRC-X6000QS"	backport

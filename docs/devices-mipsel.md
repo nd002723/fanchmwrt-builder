@@ -1,4 +1,4 @@
-# mipsel 设备列表（FanchmWrt v25.12.6）
+# mipsel 设备列表（FanchmWrt v25.12.7）
 
 用于 `Firmware build` 申请的 `target` / `subtarget` / `profile` 三个字段，`architecture` 选 `mipsel`。
 
@@ -11,21 +11,21 @@
 
 ## 数据来源
 
-- 上游型号：`fanchmwrt/fanchmwrt` 标签 `v25.12.6`，由 `scripts/dump-target-info.pl devices` 枚举，是本表的权威来源
-- 扩展型号：`nd002723/fanchmwrt-device-backports`（55 个补丁，基线提交 `64900e756efa667774214f9c6b17c113222e01f7`），仅作补充参考
+- 上游型号：`fanchmwrt/fanchmwrt` 标签 `v25.12.7`，由 `scripts/dump-target-info.pl devices` 枚举，是本表的权威来源
+- 扩展型号：`nd002723/fanchmwrt-device-backports`（52 个补丁，基线提交 `9b2171e9c4934faed2e074f9075c26686b55b505`），仅作补充参考
 
   两处可能重合，合并时以上游仓库为准：上游已有同名 profile 时，本条只按上游记录，不按扩展计入。
 
-  扩展型号直接选 `upstream_ref: fanchmwrt-25.12.6` 即可：补丁集按版本分分支（`v25.12.6`、`v25.12.4`……，默认分支指向最新版本），基线提交是 `64900e756efa667774214f9c6b17c113222e01f7`，构建器会按所选版本自动取同名分支。所选版本没有同名分支时回落到默认分支，此时基线提交与所选版本不符，编译前会明确报错而不是静默降级——这种情况下请把 `upstream_ref_override` 填成上面的基线提交。只是列出未必可用，提交前请先按上方参数试一次。
+  扩展型号直接选 `upstream_ref: fanchmwrt-25.12.7` 即可：补丁集按版本分分支（`v25.12.6`、`v25.12.4`……，默认分支指向最新版本），基线提交是 `9b2171e9c4934faed2e074f9075c26686b55b505`，构建器会按所选版本自动取同名分支。所选版本没有同名分支时回落到默认分支，此时基线提交与所选版本不符，编译前会明确报错而不是静默降级——这种情况下请把 `upstream_ref_override` 填成上面的基线提交。只是列出未必可用，提交前请先按上方参数试一次。
 
-  纯 `v25.12.6` 标签不含私有层（`fwxd`、`luci-app-fwx-*` 应用中心），用带 `fanchmwrt-` 前缀的维护分支才能通过构建校验。
+  纯 `v25.12.7` 标签不含私有层（`fwxd`、`luci-app-fwx-*` 应用中心），用带 `fanchmwrt-` 前缀的维护分支才能通过构建校验。
 
 - x86 只有一个可构建型号 `x86/64/generic`，不单独成文。
 
 ## 填写范例
 
 ```text
-upstream_ref: fanchmwrt-25.12.6
+upstream_ref: fanchmwrt-25.12.7
 architecture: mipsel
 target:       ramips
 subtarget:    mt7621
